@@ -1,3 +1,5 @@
 <resources>
-    <string name="app_name">vigorstep</string>
+    <string name="app_name">VigorStep</string>
+    <string name="notification_channel_name">Move reminders</string>
+    <string name="notification_channel_description">Reminds you to move after prolonged inactivity</string>
 </resources>
