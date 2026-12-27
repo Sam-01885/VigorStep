@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">VigorStep</string>
-    <string name="notification_channel_name">Move reminders</string>
-    <string name="notification_channel_description">Reminds you to move after prolonged inactivity</string>
+    <string name="notification_channel_name">VigorStep move reminders</string>
+    <string name="notification_channel_description">Plays a short reminder ringtone when it is time to move</string>
+    <string name="tracking_channel_name">Activity tracking</string>
+    <string name="tracking_channel_description">Shows that VigorStep is tracking activity</string>
 </resources>

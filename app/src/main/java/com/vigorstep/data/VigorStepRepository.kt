@@ -10,6 +10,11 @@ data class DailyRecord(
     val activeMinutes: Int = 0
 )
 
+data class UserProfile(
+    val fullName: String,
+    val email: String
+)
+
 class VigorStepRepository(context: Context) {
     private val prefs = context.getSharedPreferences("vigorstep", Context.MODE_PRIVATE)
     private val formatter = DateTimeFormatter.ISO_LOCAL_DATE
@@ -49,10 +54,10 @@ class VigorStepRepository(context: Context) {
             .take(limit)
 
     fun inactivityMinutes(): Int =
-        prefs.getInt("inactivity_minutes", 45).coerceIn(1, 180)
+        prefs.getInt("inactivity_minutes", 2).coerceIn(2, 180)
 
     fun setInactivityMinutes(minutes: Int) {
-        prefs.edit().putInt("inactivity_minutes", minutes.coerceIn(1, 180)).apply()
+        prefs.edit().putInt("inactivity_minutes", minutes.coerceIn(2, 180)).apply()
     }
 
     fun remindersEnabled(): Boolean = prefs.getBoolean("reminders_enabled", true)
@@ -61,10 +66,38 @@ class VigorStepRepository(context: Context) {
         prefs.edit().putBoolean("reminders_enabled", enabled).apply()
     }
 
-    fun stepGoal(): Int = prefs.getInt("step_goal", 8000).coerceIn(1000, 50000)
+    fun stepGoal(): Int = prefs.getInt("step_goal", 5000).coerceIn(1000, 50000)
 
     fun setStepGoal(goal: Int) {
         prefs.edit().putInt("step_goal", goal.coerceIn(1000, 50000)).apply()
+    }
+
+    fun userProfile(): UserProfile? {
+        val name = prefs.getString("profile_name", null)?.trim().orEmpty()
+        val email = prefs.getString("profile_email", null)?.trim().orEmpty()
+        return if (name.isNotEmpty() && email.isNotEmpty()) UserProfile(name, email) else null
+    }
+
+    fun saveUserProfile(profile: UserProfile) {
+        prefs.edit()
+            .putString("profile_name", profile.fullName.trim())
+            .putString("profile_email", profile.email.trim())
+            .apply()
+    }
+
+    fun stepCounterBaseline(date: String = today()): Float? {
+        val key = "step_counter_baseline_$date"
+        return if (prefs.contains(key)) prefs.getFloat(key, 0f) else null
+    }
+
+    fun saveStepCounterBaseline(value: Float, date: String = today()) {
+        prefs.edit().putFloat("step_counter_baseline_$date", value).apply()
+    }
+
+    fun activeStepSensor(): String = prefs.getString("active_step_sensor", "Checking sensors") ?: "Checking sensors"
+
+    fun setActiveStepSensor(name: String) {
+        prefs.edit().putString("active_step_sensor", name).apply()
     }
 
     private fun save(record: DailyRecord) {
