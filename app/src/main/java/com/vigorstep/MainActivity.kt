@@ -901,6 +901,8 @@ private fun SettingsScreen(
     val inactivityMinutes by viewModel.inactivityMinutes.collectAsState()
     val stepGoal by viewModel.stepGoal.collectAsState()
     val activeStepSensor by viewModel.activeStepSensor.collectAsState()
+    var customGoalText by rememberSaveable(stepGoal) { mutableStateOf(stepGoal.toString()) }
+    val customGoal = customGoalText.toIntOrNull()?.takeIf { it in 1_000..50_000 }
     val notificationsEnabled = NotificationManagerCompat.from(context).areNotificationsEnabled() &&
         (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
             ContextCompat.checkSelfPermission(
@@ -998,6 +1000,31 @@ private fun SettingsScreen(
                                 onClick = { viewModel.setStepGoal(goal) },
                                 label = { Text("%,d".format(Locale.US, goal)) }
                             )
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        OutlinedTextField(
+                            value = customGoalText,
+                            onValueChange = { customGoalText = it },
+                            modifier = Modifier.weight(1f),
+                            label = { Text("Custom goal") },
+                            supportingText = { Text("1,000–50,000 steps") },
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Number,
+                                imeAction = ImeAction.Done
+                            ),
+                            singleLine = true
+                        )
+                        Button(
+                            onClick = { customGoal?.let(viewModel::setStepGoal) },
+                            enabled = customGoal != null && customGoal != stepGoal,
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text("Save")
                         }
                     }
                 }
